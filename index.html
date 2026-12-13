@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b45"><link rel="manifest" href="/manifest.json">
+<title>Kisan AI</title>
+<style>
+:root{--green:#176b45;--pale:#eaf5ee;--ink:#183326;--muted:#607568}
+*{box-sizing:border-box}body{margin:0;background:#f4f8f5;color:var(--ink);font-family:system-ui,"Noto Nastaliq Urdu",sans-serif}
+header{background:linear-gradient(135deg,#145c3b,#26945e);color:white;padding:22px 18px 28px;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:28px}header p{margin:6px 0 0;opacity:.9}
+main{max-width:760px;margin:16px auto;padding:0 14px 40px}.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+select,input,textarea,button{font:inherit}select,input,textarea{width:100%;padding:12px;border:1px solid #cbdacf;border-radius:12px;background:white;color:var(--ink)}
+.card{background:white;border:1px solid #e1ebe3;border-radius:18px;padding:16px;margin:13px 0;box-shadow:0 4px 16px #173e2510}
+h2{font-size:19px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin:9px 0}.field label{display:block;font-size:14px;color:var(--muted);margin-bottom:5px}
+button{border:0;border-radius:12px;padding:12px 16px;background:var(--green);color:white;font-weight:650;cursor:pointer;width:100%;margin-top:9px}
+button.secondary{background:var(--pale);color:var(--green);border:1px solid #c9e2d1}
+.small{font-size:13px;color:var(--muted);line-height:1.6}.result{white-space:pre-wrap;line-height:1.8;background:#f5faf6;border-radius:12px;padding:12px;margin-top:12px;min-height:40px}
+#preview{max-width:100%;max-height:220px;display:none;margin:10px auto;border-radius:12px}
+.record{border-top:1px solid #e5eee7;padding:10px 0}.hidden{display:none}
+@media(max-width:520px){.grid{grid-template-columns:1fr}header h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header><h1>🌾 Kisan AI</h1><p id="tagline">کسان کی فصل، اب AI کے مشورے کے ساتھ</p></header>
+<main>
+<div class="toolbar"><strong id="welcome">خوش آمدید کسان بھائی!</strong>
+<select id="lang" style="width:135px"><option value="ur">اردو</option><option value="pa">پنجابی</option><option value="en">English</option></select></div>
+<section class="card">
+<h2 id="diagTitle">🌱 فصل کی تصویر سے مسئلہ معلوم کریں</h2>
+<div class="field"><label id="cropLabel">فصل</label><select id="crop"><option>دھان 1509</option><option>گندم</option><option>مکئی</option><option>کپاس</option><option>گنا</option><option>سبزیاں</option><option>دیگر</option></select></div>
+<div class="field"><label id="photoLabel">متاثرہ پتے یا فصل کی واضح تصویر</label><input id="photo" type="file" accept="image/*" capture="environment"><img id="preview"></div>
+<div class="field"><label id="symLabel">مسئلے کی تفصیل (اگر معلوم ہو)</label><textarea id="symptoms" rows="3" placeholder="مثلاً پتوں پر بھورے دھبے، پودا پیلا ہو رہا ہے..."></textarea></div>
+<button id="diagnose">AI سے فصل کا معائنہ کروائیں</button><div id="diagnosis" class="result small">نتیجہ یہاں ظاہر ہوگا۔</div>
+<p class="small" id="warning">نوٹ: AI کا مشورہ ابتدائی رہنمائی ہے۔ سپرے یا دوا استعمال کرنے سے پہلے مقامی زرعی ماہر سے تصدیق کریں۔</p>
+</section>
+<section class="card">
+<h2 id="weatherTitle">☀️ موسم</h2>
+<p class="small" id="weatherHelp">اپنے علاقے کا موسم دیکھنے کے لیے مقام کی اجازت دیں۔</p>
+<button class="secondary" id="weatherBtn">میرا موسم دیکھیں</button><div id="weather" class="result small"></div>
+</section>
+<section class="card">
+<h2 id="recordTitle">📒 میری فصل کا ریکارڈ</h2>
+<div class="grid">
+<div class="field"><label id="areaLabel">رقبہ (کنال)</label><input id="area" type="number" min="0" step=".25" placeholder="مثلاً 4"></div>
+<div class="field"><label id="dateLabel">کاشت کی تاریخ</label><input id="plantDate" type="date"></div>
+</div>
+<div class="field"><label id="noteLabel">نوٹ / کھاد / آبپاشی</label><textarea id="note" rows="2" placeholder="آج فصل میں کیا کام کیا؟"></textarea></div>
+<button id="saveRecord">ریکارڈ محفوظ کریں</button><div id="records"></div>
+</section>
+<section class="card">
+<h2 id="calcTitle">🧮 کھاد کا حساب</h2>
+<p class="small" id="calcHelp">یہ صرف رقبے کے حساب کا سادہ کیلکولیٹر ہے۔ اصل مقدار فصل، زمین اور مٹی کے ٹیسٹ کے مطابق طے کریں۔</p>
+<div class="grid"><div class="field"><label id="perLabel">فی کنال مقدار (کلو)</label><input id="perKanal" type="number" min="0" step=".1" placeholder="مثلاً 5"></div><div class="field"><label id="kanalLabel">کل کنال</label><input id="kanal" type="number" min="0" step=".25" placeholder="مثلاً 4"></div></div>
+<button class="secondary" id="calculate">کل مقدار نکالیں</button><div id="calcResult" class="result small"></div>
+</section>
+<footer class="small">Kisan AI • ابتدائی ورژن • فصل کے نقصان یا دوا کے استعمال سے پہلے زرعی ماہر سے مشورہ کریں۔</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const translations={
+ur:{tagline:"کسان کی فصل، اب AI کے مشورے کے ساتھ",welcome:"خوش آمدید کسان بھائی!",diagTitle:"🌱 فصل کی تصویر سے مسئلہ معلوم کریں",cropLabel:"فصل",photoLabel:"متاثرہ پتے یا فصل کی واضح تصویر",symLabel:"مسئلے کی تفصیل (اگر معلوم ہو)",diagnose:"AI سے فصل کا معائنہ کروائیں",warning:"نوٹ: AI کا مشورہ ابتدائی رہنمائی ہے۔ سپرے یا دوا استعمال کرنے سے پہلے مقامی زرعی ماہر سے تصدیق کریں۔",weatherTitle:"☀️ موسم",weatherHelp:"اپنے علاقے کا موسم دیکھنے کے لیے مقام کی اجازت دیں۔",weatherBtn:"میرا موسم دیکھیں",recordTitle:"📒 میری فصل کا ریکارڈ",areaLabel:"رقبہ (کنال)",dateLabel:"کاشت کی تاریخ",noteLabel:"نوٹ / کھاد / آبپاشی",saveRecord:"ریکارڈ محفوظ کریں",calcTitle:"🧮 کھاد کا حساب",calcHelp:"یہ صرف رقبے کے حساب کا سادہ کیلکولیٹر ہے۔ اصل مقدار فصل، زمین اور مٹی کے ٹیسٹ کے مطابق طے کریں۔",perLabel:"فی کنال مقدار (کلو)",kanalLabel:"کل کنال",calculate:"کل مقدار نکالیں",saved:"ریکارڈ محفوظ ہوگیا۔",needPhoto:"براہ کرم فصل کی تصویر منتخب کریں۔",loading:"معائنہ جاری ہے، کچھ لمحے انتظار کریں...",noKey:"AI سروس ابھی منسلک نہیں۔ سرور پر API key لگانے کے بعد چلے گی۔"},
+en:{tagline:"AI guidance for your crops",welcome:"Welcome, farmer!",diagTitle:"🌱 Diagnose a crop from a photo",cropLabel:"Crop",photoLabel:"Clear photo of affected leaves or crop",symLabel:"Describe the issue (optional)",diagnose:"Ask AI to inspect crop",warning:"AI advice is preliminary. Confirm with a local agronomist before spraying or applying chemicals.",weatherTitle:"☀️ Weather",weatherHelp:"Allow location access to see local weather.",weatherBtn:"Check my weather",recordTitle:"📒 My crop records",areaLabel:"Area (kanal)",dateLabel:"Planting date",noteLabel:"Note / fertilizer / irrigation",saveRecord:"Save record",calcTitle:"🧮 Fertilizer calculator",calcHelp:"This only calculates by area. Actual rates depend on crop, soil and soil test.",perLabel:"Rate per kanal (kg)",kanalLabel:"Total kanal",calculate:"Calculate total",saved:"Record saved.",needPhoto:"Please select a crop photo.",loading:"Analyzing, please wait...",noKey:"AI service is not connected yet. Add an API key on the server."},
+pa:{tagline:"تہاڈی فصل لئی AI دی رہنمائی",welcome:"خوش آمدید کسان ویر!",diagTitle:"🌱 فصل دی تصویر نال مسئلہ لبھو",cropLabel:"فصل",photoLabel:"متاثرہ پتیاں یا فصل دی صاف تصویر",symLabel:"مسئلے دی تفصیل (اختیاری)",diagnose:"AI کولوں فصل چیک کرواؤ",warning:"AI دا مشورہ ابتدائی اے۔ سپرے یا دوا توں پہلاں مقامی زرعی ماہر نال تصدیق کرو۔",weatherTitle:"☀️ موسم",weatherHelp:"اپنے علاقے دا موسم ویکھن لئی لوکیشن دی اجازت دیو۔",weatherBtn:"میرا موسم ویکھو",recordTitle:"📒 میری فصل دا ریکارڈ",areaLabel:"رقبہ (کنال)",dateLabel:"کاشت دی تاریخ",noteLabel:"نوٹ / کھاد / پانی",saveRecord:"ریکارڈ محفوظ کرو",calcTitle:"🧮 کھاد دا حساب",calcHelp:"ایہ صرف رقبے دا حساب اے۔ اصل مقدار فصل، زمین تے مٹی دے ٹیسٹ مطابق رکھو۔",perLabel:"فی کنال مقدار (کلو)",kanalLabel:"کل کنال",calculate:"کل مقدار کڈھو",saved:"ریکارڈ محفوظ ہو گیا۔",needPhoto:"فصل دی تصویر چنو۔",loading:"معائنہ جاری اے، تھوڑا انتظار کرو...",noKey:"AI سروس ہنیں منسلک نئیں۔ سرور تے API key لگن توں بعد چلے گی."}
+};
+function setLang(l){let t=translations[l];document.documentElement.lang=l;document.documentElement.dir=l==="en"?"ltr":"rtl";Object.keys(t).forEach(k=>{if($(k))$(k).textContent=t[k]});}
+$("lang").onchange=e=>setLang(e.target.value);
+let imageData="";
+$("photo").onchange=async e=>{let f=e.target.files[0];if(!f)return;if(f.size>8*1024*1024){alert("Image must be under 8 MB");e.target.value="";return;}imageData=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});$("preview").src=imageData;$("preview").style.display="block";};
+$("diagnose").onclick=async()=>{let l=$("lang").value,t=translations[l];if(!imageData){$("diagnosis").textContent=t.needPhoto;return;}$("diagnosis").textContent=t.loading;$("diagnose").disabled=true;try{let r=await fetch("/api/diagnose",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:imageData,crop:$("crop").value,symptoms:$("symptoms").value,language:l})});let d=await r.json();$("diagnosis").textContent=d.answer||d.error||"No response";}catch(e){$("diagnosis").textContent=t.noKey+" ("+e.message+")";}finally{$("diagnose").disabled=false;}};
+const loadRecords=()=>{let a=JSON.parse(localStorage.getItem("kisanRecords")||"[]");$("records").innerHTML=a.map((x,i)=>`<div class="record"><b>${escapeHtml(x.crop)}</b> — ${escapeHtml(x.area)} کنال<br><span class="small">${escapeHtml(x.date)} | ${escapeHtml(x.note)}</span><button class="secondary" onclick="deleteRecord(${i})">حذف</button></div>`).join("");};
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+window.deleteRecord=i=>{let a=JSON.parse(localStorage.getItem("kisanRecords")||"[]");a.splice(i,1);localStorage.setItem("kisanRecords",JSON.stringify(a));loadRecords();};
+$("saveRecord").onclick=()=>{let a=JSON.parse(localStorage.getItem("kisanRecords")||"[]");a.unshift({crop:$("crop").value,area:$("area").value,date:$("plantDate").value,note:$("note").value});localStorage.setItem("kisanRecords",JSON.stringify(a));$("note").value="";loadRecords();alert(translations[$("lang").value].saved);};
+$("calculate").onclick=()=>{let n=Number($("perKanal").value),k=Number($("kanal").value);$("calcResult").textContent=(n>=0&&k>0)?`کل مقدار: ${(n*k).toFixed(2)} کلو`:"درست مقدار درج کریں۔";};
+$("weatherBtn").onclick=()=>{if(!navigator.geolocation){$("weather").textContent="Location is not supported";return;}$("weather").textContent="مقام معلوم کیا جا رہا ہے...";navigator.geolocation.getCurrentPosition(async p=>{try{let u=`https://api.open-meteo.com/v1/forecast?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&timezone=auto`;let d=await(await fetch(u)).json();let c=d.current;$("weather").textContent=`درجہ حرارت: ${c.temperature_2m}°C\nنمی: ${c.relative_humidity_2m}%\nبارش: ${c.precipitation} mm\nہوا: ${c.wind_speed_10m} km/h`; }catch(e){$("weather").textContent="Weather unavailable";}},()=>{$("weather").textContent="Location permission denied";});};
+loadRecords();if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+</script></body></html>
